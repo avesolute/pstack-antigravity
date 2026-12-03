@@ -12,18 +12,19 @@ import pathlib
 import re
 import sys
 
-VERSION_SUFFIX = "-agy.1"
+VERSION_SUFFIX = "-agy.2"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 VALID_TIERS = {"inherit", "pro", "flash", "flash_lite"}
 
 TEXT_SUBS = [
     ("~/.cursor/rules/pstack-models.mdc", "~/.gemini/config/plugins/pstack/rules/AGENTS.md"),
+    (".cursor/skills/", ".agents/skills/"),
     ("../../skills/swarm/SKILL.md", "../../skills/pstack-swarm/SKILL.md"),
 ]
 
 STALE_PATTERNS = re.compile(
-    r"agy -p|agy-reviewer-settings|pstack-wt-|agy models|claude-opus-5-5|swarm\{action:"
+    r"agy -p|agy-reviewer-settings|pstack-wt-|agy models|claude-opus-5-5|swarm\{action:|In a Cursor chat|/add-plugin pstack|cursor-team-kit|inherit-parent|make-bot-ui|automations/benny"
 )
 LINK_RX = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 
