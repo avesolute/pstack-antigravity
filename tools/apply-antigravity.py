@@ -12,7 +12,7 @@ import pathlib
 import re
 import sys
 
-VERSION_SUFFIX = "-agy.2"
+VERSION_SUFFIX = "-agy.3"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 VALID_TIERS = {"inherit", "pro", "flash", "flash_lite"}
@@ -24,7 +24,7 @@ TEXT_SUBS = [
 ]
 
 STALE_PATTERNS = re.compile(
-    r"agy -p|agy-reviewer-settings|pstack-wt-|agy models|claude-opus-5-5|swarm\{action:|In a Cursor chat|/add-plugin pstack|cursor-team-kit|inherit-parent|make-bot-ui|automations/benny"
+    r"agy -p|agy-reviewer-settings|pstack-wt-|agy models|claude-opus-5-5|swarm\{action:|In a Cursor chat|/add-plugin pstack|cursor-team-kit|inherit-parent|make-bot-ui|automations/benny|/loop\\b|\\bdeslop\\b"
 )
 LINK_RX = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 
