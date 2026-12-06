@@ -7,8 +7,8 @@ Sibling Claude Code marketplace fork: `avesolute/pstack`.
 ## Upstream base
 
 - Repo: `cursor/plugins`, folder `pstack/`
-- Commit: `ee0b0d82edfc0b352f78943a4703b7866d0f98e6` (Dec 2, 2026)
-- Version: `0.15.50` (`0.15.50-agy.1`)
+- Commit: `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb` (Dec 4, 2026)
+- Version: `0.15.51` (`0.15.51-agy.1`)
 
 ## Our changes (keep this list exact)
 
