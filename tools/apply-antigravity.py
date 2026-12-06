@@ -12,7 +12,7 @@ import pathlib
 import re
 import sys
 
-VERSION_SUFFIX = "-agy.1"
+VERSION_SUFFIX = "-agy.2"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 VALID_TIERS = {"inherit", "pro", "flash", "flash_lite"}
