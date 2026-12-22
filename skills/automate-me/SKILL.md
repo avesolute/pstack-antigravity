@@ -26,7 +26,7 @@ Update mode changes the rest of the flow:
 
 ### 1. Mine their history
 
-Locate the active workspace's conversation transcripts before fanning out. Antigravity transcripts live at `~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` (and `transcript_full.jsonl`). Inspect only conversations belonging to this workspace.
+Locate the active workspace's conversation transcripts before fanning out. Antigravity transcripts live at `${ANTIGRAVITY_APP_DATA_DIR:-~/.gemini/antigravity}/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` (and `transcript_full.jsonl`). Run `skills/poteto-mode/scripts/project-conversations.sh --tsv` to get only conversation IDs belonging to this project (`$ANTIGRAVITY_PROJECT_ID`) so you never scan unrelated projects.
 
 Survey recent agent conversations within that scope for recurring patterns. Run multiple parallel subagents across slices of history (e.g. last 2-4 weeks, split into 3 slices so each has enough material). Pick each subagent's `Model` tier for the job, per the Subagents section of the **poteto-mode** skill. Each slice mining subagent reads transcripts from the workspace-scoped path the parent provides, looks for the signals below, and returns a short structured list of patterns it saw with evidence pointers. Default signals worth hunting:
 

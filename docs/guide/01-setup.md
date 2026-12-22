@@ -14,16 +14,18 @@ Run:
 /setup-pstack
 ```
 
-[`/setup-pstack`](../../skills/setup-pstack/SKILL.md) lets you pick a preset, shows every role (code delegates, judgment, review panels, parallel workers), and writes `~/.gemini/config/plugins/pstack/rules/AGENTS.md`, an always-on rule every pstack skill reads.
+[`/setup-pstack`](../../skills/setup-pstack/SKILL.md) detects your live `invoke_subagent` models (plus `agy models` and `agy usage --json`), lets you pick a preset, shows every role (code delegates, judgment, review panels, parallel workers), and writes `~/.gemini/config/rules/pstack-models.md`, a user-global `trigger: always_on` rule outside the plugin directory so updates never overwrite your choices.
 
-Every role maps to one of Antigravity's four `invoke_subagent` tiers (`inherit`, `pro`, `flash`, `flash_lite`):
+Roles accept exact Antigravity display names (`Gemini Neon (High)`, `Gemini Neon (XHigh)`, `Gemini Carbon (High)`, `Gemini Helium (High)`, etc.) or the four aliases (`inherit`, `pro`, `flash`, `flash_lite`):
 
-- **`inherit-first` (default):** `inherit` (follows your chat dropdown) for coding, prose, and judgment; `pro, inherit` for `/interrogate`, `/arena`, and cross-judge panels; `flash` for `/pstack-swarm` workers.
-- **`large`:** `pro` for coding, prose, and judgment; `pro, inherit` for panels; `flash` for workers.
-- **`medium`:** `pro` for features and bug fixes; `flash` for perf, hillclimb, prose, and workers; `pro, inherit` for panels.
-- **`small`:** `flash` default across roles; `flash, inherit` for panels.
+- **`inherit-first` (default):** `inherit` (follows your chat model) for coding, prose, and judgment; `Gemini Neon (High), Gemini Carbon (High)` for `/interrogate` and `/arena`; `Gemini Carbon (High), Gemini Neon (High)` for `arena cross-judge pool`; `Gemini Helium (High)` for `/pstack-swarm` workers.
+- **`large`:** `Gemini Neon (XHigh)` for coding, prose, and judgment; `Gemini Neon (XHigh), Gemini Carbon (High)` for panels; `Gemini Helium (High)` for workers.
+- **`medium`:** `Gemini Neon (High)` for coding, prose, and judgment; `Gemini Neon (High), Gemini Carbon (High)` for panels; `Gemini Helium (High)` for workers.
+- **`small`:** `Gemini Helium (High)` default across roles; `Gemini Helium (High), Gemini Carbon (Medium)` for panels.
 
-You only override what you care about. A role with no line in `rules/AGENTS.md` keeps the skill's default. To restore a default, delete that role's line. For a panel role the value is a comma-separated list, and one subagent runs per entry, so the list length sets the panel size.
+You only override what you care about. A role with no line in `~/.gemini/config/rules/pstack-models.md` keeps the skill's default. To restore a default, delete that role's line. For a panel role the value is a comma-separated list, and one subagent runs per entry, so the list length sets the panel size.
+
+For persistent `poteto-mode` across every turn (like Cursor's Custom Mode), select the bundled **`poteto`** primary agent in the Antigravity App agent selector or run `agy --agent poteto` in the CLI.
 
 ## Accept the verification offers, or don't
 
@@ -41,7 +43,7 @@ After setup, start a new chat. The updated rule applies to new sessions.
 
 pstack spends extra tokens on subagents and review panels. That's the price of the rigor. To spend fewer:
 
-- Rerun `/setup-pstack` and pick `medium` or `small` (`flash` / `flash_lite`).
+- Rerun `/setup-pstack` and pick `medium` or `small` (`Gemini Helium (High)`).
 - Set roles to `inherit` so they follow your chat's own model.
 - Shorten a panel list. Each entry runs one subagent.
 - Save `/poteto-mode` for work that needs rigor. A small, obvious edit doesn't.

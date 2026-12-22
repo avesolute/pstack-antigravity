@@ -12,6 +12,6 @@ Read the whole transcript. Look for corrections the user gave, commands and quir
 
 Keep a finding only if it will still hold in six months, would change what a future agent does, and routes to a skill the session used. Read that skill first and drop what it already says clearly. Drop one-offs and details that drift, such as SHAs, versions and counts. A skill that should have fired gets its description tuned. What a lint, script or check could enforce goes to the backlog, not into prose.
 
-Present Accepted (problem, proposal, skill), Rejected (reason) and Backlog, and wait for approval before editing any skill.
+Present Accepted (problem, proposal, skill), Rejected (reason) and Backlog (optionally as a `RequestFeedback: true` Markdown artifact when there are multiple edits to review inline), and wait for approval before editing any skill.
 
 Never edit Antigravity built-in skills directly. Before approval, show the destination: `.agents/skills/<skill>/`, `~/.gemini/config/skills/<skill>/`, or `~/.gemini/config/plugins/pstack/skills/<skill>/` when updating pstack itself. After approval, copy or edit the skill folder there. Never open a PR or push.

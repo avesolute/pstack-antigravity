@@ -14,7 +14,7 @@ The scope is what the user names. Otherwise it is the branch diff from its merge
 
 ## Fan out
 
-Read the `interrogate reviewers` line in `~/.gemini/config/plugins/pstack/rules/AGENTS.md` (default `pro, inherit`). Spawn one `invoke_subagent` (`TypeName: "self"`, `Workspace: "share"`) per entry in the same turn, following `~/.gemini/config/plugins/pstack/docs/harness/antigravity.md` › **Worktree Hygiene**:
+Read the `interrogate reviewers` line in `~/.gemini/config/rules/pstack-models.md` (default `Gemini Neon (High), Gemini Carbon (High)`). Intersect every entry against the session's live `invoke_subagent` `Model` enum (falling back cleanly and noting any fallback once). Spawn one `invoke_subagent` (`TypeName: "self"`, `Workspace: "share"`) per entry in the same turn, following `~/.gemini/config/plugins/pstack/docs/harness/antigravity.md` › **Worktree Hygiene**:
 - Export any uncommitted or staged in-scope changes per repo (`git diff HEAD --binary` + untracked files) under `/tmp/pstack-run-<slug>/patches/` so each adversary applies them in its worktree.
 - Assign distinct dev-server ports (`3101`, `3102`) and tell adversaries to symlink missing `node_modules` from the parent checkout if needed, and to write `/tmp` repros via sandboxed `run_command` (not `write_file`).
 
@@ -26,14 +26,14 @@ Give every adversary the scope, the intent, and this brief:
 
 ## Verify
 
-Verify each finding independently by rerunning its command or check **before** cleaning up the adversaries' `"share"` worktrees. Keep a finding when the output shows the failure and the failure breaks the intent. Drop the rest. Merge findings that share a root cause. Save the verified report to `/tmp/pstack-interrogate-latest.md` (via sandboxed `run_command`), then call `manage_subagents(Action: "kill", ConversationIds: [...])` on every adversary so Antigravity removes their temporary `"share"` worktrees cleanly.
+Verify each finding independently by rerunning its command or check **before** cleaning up the adversaries' `"share"` worktrees. Keep a finding when the output shows the failure and the failure breaks the intent. Drop the rest. Merge findings that share a root cause. Save the verified report as a user-facing Markdown artifact (`<artifactDir>/pstack-interrogate-report.md` with `ArtifactMetadata: {UserFacing: true, RequestFeedback: false}`), then call `manage_subagents(Action: "kill", ConversationIds: [...])` on every adversary so Antigravity removes their temporary `"share"` worktrees cleanly.
 
 Skip arena Phases C, D, and E. Adversaries find different failures, so the verdict keeps every verified finding, not one adversary's list.
 
 ## Output
 
 - **Intent**: the restatement.
-- **Reviewers**: each adversary and the actual model that ran (read from its `transcript.jsonl` `"model"`), noting any dropout.
+- **Reviewers**: each adversary and the actual model that ran (read from its `transcript.jsonl` `"model"`), noting whether diversity was cross-vendor or cross-family Gemini and any dropout.
 - **Findings**: for each verified finding, the command, its output, how it breaks the intent, and the adversaries that found it. Say "no verified findings" when none survive.
 - **Dropped**: for each adversary, the count of dropped findings and why.
-- **Saved copy**: `/tmp/pstack-interrogate-latest.md`.
+- **Saved artifact**: `<artifactDir>/pstack-interrogate-report.md`.

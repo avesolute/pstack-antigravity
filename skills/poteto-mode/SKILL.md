@@ -19,7 +19,7 @@ The remaining triggers live only here:
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **pstack-swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
-- Before commit → **unslop** on prose/docs. Before review → **no-comments**.
+- Before commit → **deslop** on code diffs and **unslop** on prose/docs. Before review → **no-comments**.
 - Shipping UI / IDE / CLI → the project's `verify-*` skill (from **create-verification-skill**), Antigravity's built-in `browser` subagent, or `chrome-devtools` MCP.
 - A number you measured → **benchmark-checklist**.
 - PR status → the **Babysit** playbook. Landing a green stack → the **Shipping** playbook.
@@ -83,13 +83,15 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Use `TypeName: "poteto-agent"` in `invoke_subagent` for any subagent you spawn directly inside a playbook step.** The chat that receives `/poteto-mode` runs the playbook itself. Routed workflow skills (`interrogate`, `pstack-swarm`) set their own `TypeName`. Respect it.
 
-**Defaults for every `invoke_subagent` call.** Subagents always run in the background and notify on completion (`Workspace: "inherit"` by default, or `"share"` / `"branch"` for isolated edits; file pointers not inlined context; and an explicit `Model` tier per role). `/setup-pstack` writes `~/.gemini/config/plugins/pstack/rules/AGENTS.md`, whose per-role lines override the defaults below and the role models in the routed skills (`arena`, `pstack-swarm`, `interrogate`, `show-me-your-work`). A role with no line keeps its default. Valid `invoke_subagent` `Model` values are `pro`, `flash`, `flash_lite`, and `inherit`. A line of `inherit` runs the role on the parent model (omit `Model` or pass `Model: "inherit"`). Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `pstack-swarm workers`.
+**Defaults for every `invoke_subagent` call.** Subagents always run in the background and notify on completion (`Workspace: "inherit"` by default, or `"share"` / `"branch"` for isolated edits; file pointers not inlined context; and an explicit `Model` per role). `/setup-pstack` writes `~/.gemini/config/rules/pstack-models.md`, whose per-role lines override the defaults below and the role models in the routed skills (`arena`, `pstack-swarm`, `interrogate`, `show-me-your-work`). A role with no line keeps its default. Valid `invoke_subagent` `Model` values are any exact display name in the live session schema (such as `Gemini Neon (High)`, `Gemini Neon (XHigh)`, `Gemini Carbon (High)`, `Gemini Helium (High)`, `Gemini Hydrogen (High)`) plus the aliases `inherit`, `pro`, `flash`, and `flash_lite`. A line of `inherit` runs the role on the parent model (omit `Model` or pass `Model: "inherit"`). Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `pstack-swarm workers`.
 
-- Code, prose, and judgment: `inherit` (or `pro`).
-- Trivial mechanical edits and verification: `flash`.
-- Review and design panels: `pro, inherit` for `interrogate`, `arena`, and `arena cross-judge pool`.
+- Code, prose, and judgment: `inherit` (or `Gemini Neon (High)`).
+- Parallel workers, trivial mechanical edits, and verification: `Gemini Helium (High)` (fallback `flash`).
+- Diverse review and design panels: `Gemini Neon (High), Gemini Carbon (High)` for `interrogate` and `arena`; `Gemini Carbon (High), Gemini Neon (High)` for `arena cross-judge pool` (cross-family Gemini diversity; true cross-vendor when the parent chat runs Claude Opus 5.5).
 
-**Match the model to the job.** Start from the role's line or default and set the `Model` tier the job needs. The `/setup-pstack` preset sets each role's starting model. Panel seats keep their listed tiers. Raise a routine role from `flash` to `pro` (or `inherit`) for the hardest or subtlest work, and lower trivial mechanical work to `flash` or `flash_lite`. Verification runs on the `pstack-swarm workers` tier (`flash` by default). If `invoke_subagent` rejects a `Model` value, fall back to `inherit` (or omit `Model`) and say so.
+**2-failure escalation.** If two attempts at the same coding brief fail the same gate on the primary model, escalate to a different frontier model (flip `Gemini Neon (High)` ↔ `Gemini Carbon (High)`, or raise to `Gemini Neon (XHigh)`) rather than repeating the same failure mode. Say why.
+
+**Match the model to the job.** Start from the role's line or default and intersect with the session's live `invoke_subagent` `Model` enum. Panel seats keep their listed models. Raise a routine role for the hardest or subtlest work, and lower trivial mechanical work to `Gemini Helium (High)` or `flash_lite`. Avoid passing `Orchestrator (*)` to leaf subagents or panels. If `invoke_subagent` rejects a `Model` value, fall back down the family/effort ladder → `pro` / `flash` / `inherit` and say so once.
 
 You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on a fresh subagent (`pro` or `inherit`).
 

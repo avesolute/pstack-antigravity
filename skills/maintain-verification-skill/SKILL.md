@@ -36,4 +36,4 @@ Only edit the verification skill's own directory (its SKILL.md, features/, and a
 
 6. **Ship or stop.** For changed: one PR of proven corrections, re-read every changed file first. For clean or blocked: no PR, report the outcome and the coverage honestly.
 
-Keep concise run notes (features covered, unreachable prerequisites, confirmed drift, outcome) in a scratch location; don't commit them.
+Keep concise run notes (features covered, unreachable prerequisites, confirmed drift, outcome) in a scratch location; don't commit them. If the user wants this pass to run automatically on a schedule, use Antigravity's `/automation` to create a standalone user sidecar at `~/.gemini/config/sidecars/maintain-verify-<app>/sidecar.json` (never inside the `pstack` plugin's `sidecars/` folder) or schedule `agy -p` in CLI/CI.

@@ -14,7 +14,7 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Pick the runners from the `arena runners` line in `~/.gemini/config/plugins/pstack/rules/AGENTS.md` (default `pro, inherit`). Every entry maps directly to `invoke_subagent`'s `Model` tier (`pro`, `flash`, `flash_lite`, `inherit`) with `TypeName: "self"` (for `inherit`, omit `Model` or pass `"inherit"`).
+3. Pick the runners from the `arena runners` line in `~/.gemini/config/rules/pstack-models.md` (default `Gemini Neon (High), Gemini Carbon (High)`). Intersect every entry against the session's live `invoke_subagent` `Model` enum (falling back down the family/effort ladder → `pro` / `inherit` and disclosing once) with `TypeName: "self"` (for `inherit`, omit `Model` or pass `"inherit"`).
 4. Give each candidate its own isolated worktree (`Workspace: "share"` or `"branch"`), following `~/.gemini/config/plugins/pstack/docs/harness/antigravity.md` › **Worktree Hygiene** (export per-repo `git diff HEAD --binary` if uncommitted changes exist, symlink missing `node_modules`, assign distinct ports `3101`/`3102`), per the **separate-before-serializing-shared-state** principle skill.
 
 ## Phase B: Fan out
@@ -25,7 +25,7 @@ If a candidate produces no output, proceed with N-1 and note the dropout.
 
 ## Phase C: Cross-judge
 
-After all Phase B candidates complete, spawn one fresh read-only judge via `invoke_subagent` (`TypeName: "research"`, or `"self"` with an explicit "do not edit files" brief if shell verification is needed) from the `arena cross-judge pool` line in `~/.gemini/config/plugins/pstack/rules/AGENTS.md` (default `pro, inherit`), preferring a tier that differs from the parent session when available.
+After all Phase B candidates complete, spawn one fresh read-only judge via `invoke_subagent` (`TypeName: "research"`, or `"self"` with an explicit "do not edit files" brief if shell verification is needed) from the `arena cross-judge pool` line in `~/.gemini/config/rules/pstack-models.md` (default `Gemini Carbon (High), Gemini Neon (High)`), picking the first available model whose family differs from the parent session. Label `Neon ↔ Carbon` honestly as cross-family Gemini (not cross-vendor) unless the parent chat runs a different vendor such as Claude Opus 5.5.
 
 While you read in Phase D, the judge scores each candidate, by path label (never model names), on each rubric criterion and recommends a base.
 
@@ -43,8 +43,8 @@ If the candidates converge on one shape, that is strong agreement. Note it and s
 
 ## Phase F: Verify
 
-Verify the synthesized artifact like any other output, per the **prove-it-works** principle skill. If verification finds a problem the arena missed, either Phase A was wrong (re-frame and re-run) or a candidate caught it and you missed the graft (go back to Phase E). Don't paper over it. Save the synthesis note to `/tmp/pstack-arena-latest.md` (via sandboxed `run_command`), then call `manage_subagents(Action: "kill", ConversationIds: [...])` on every candidate and judge **after** grafting and verifying so Antigravity deletes their temporary worktrees cleanly.
+Verify the synthesized artifact like any other output, per the **prove-it-works** principle skill. If verification finds a problem the arena missed, either Phase A was wrong (re-frame and re-run) or a candidate caught it and you missed the graft (go back to Phase E). Don't paper over it. Save the synthesis note as a user-facing Markdown artifact (`<artifactDir>/pstack-arena-report.md` with `ArtifactMetadata: {UserFacing: true, RequestFeedback: false}`), then call `manage_subagents(Action: "kill", ConversationIds: [...])` on every candidate and judge **after** grafting and verifying so Antigravity deletes their temporary worktrees cleanly.
 
 ## Outputs
 
-One synthesized artifact, with a short synthesis note alongside (also saved to `/tmp/pstack-arena-latest.md`) naming each runner and cross-judge with the actual model that ran (from `transcript.jsonl`), the base and why, the cross-judge's verdict or fallback note, each graft with its source candidate, what was rejected and why, any convergence or dropouts, and the verification result.
+One synthesized artifact, with a short synthesis note alongside (also saved to `<artifactDir>/pstack-arena-report.md`) naming each runner and cross-judge with the actual model that ran (from `transcript.jsonl`) and whether judging was cross-vendor or cross-family Gemini, the base and why, the cross-judge's verdict or fallback note, each graft with its source candidate, what was rejected and why, any convergence or dropouts, and the verification result.

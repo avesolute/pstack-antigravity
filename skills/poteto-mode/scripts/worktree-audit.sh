@@ -69,8 +69,22 @@ elif raw=$(gh pr list --author "@me" --state all --limit 1000 \
 fi
 [ -s "$prs" ] || echo "[]" > "$prs"
 
-# Transcripts dir: ~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript.jsonl.
-transcripts="$HOME/.gemini/antigravity/brain"
+# Transcripts dir: ${ANTIGRAVITY_APP_DATA_DIR:-$HOME/.gemini/antigravity}/brain/<conversation-id>/.system_generated/logs/transcript.jsonl.
+# Scope to the active project via project-conversations.sh when available so we never scan unrelated projects.
+app_dir="${ANTIGRAVITY_APP_DATA_DIR:-$HOME/.gemini/antigravity}"
+transcripts="$app_dir/brain"
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+proj_conv_json=$(mktemp)
+proj_transcripts=()
+if [ -x "$script_dir/project-conversations.sh" ] \
+	&& "$script_dir/project-conversations.sh" --json --limit 200 > "$proj_conv_json" 2>/dev/null \
+	&& [ -s "$proj_conv_json" ]; then
+	while IFS= read -r tp; do
+		[ -f "$tp" ] && proj_transcripts+=("$tp")
+	done < <(jq -r '.[].transcript' "$proj_conv_json" 2>/dev/null)
+else
+	echo "[]" > "$proj_conv_json"
+fi
 now=$(date +%s)
 
 echo "# base: $base"
@@ -109,25 +123,40 @@ git worktree list --porcelain | awk '/^worktree /{print $2}' | while read -r wt;
 
 	# Most recent chat whose transcript operated in this worktree. Match path
 	# followed by "/" or a quote so glint-482 does not match glint-482-r37.
-	last="-"; last_ts=0
-	if [ -d "$transcripts" ]; then
-		f=$(rg -l -g 'transcript.jsonl' -e "${wt}/" -e "${wt}\"" "$transcripts" 2>/dev/null \
-			| xargs stat "${stat_fmt[@]}" 2>/dev/null | sort -rn | head -1)
+	last="-"; last_ts=0; active_or_pinned=no
+	matched_files=""
+	if [ "${#proj_transcripts[@]}" -gt 0 ]; then
+		matched_files=$(rg -l -e "${wt}/" -e "${wt}\"" "${proj_transcripts[@]}" 2>/dev/null || true)
+	elif [ -d "$transcripts" ]; then
+		matched_files=$(rg -l -g 'transcript.jsonl' -e "${wt}/" -e "${wt}\"" "$transcripts" 2>/dev/null || true)
+	fi
+	if [ -n "$matched_files" ]; then
+		f=$(printf '%s\n' "$matched_files" | xargs stat "${stat_fmt[@]}" 2>/dev/null | sort -rn | head -1)
 		if [ -n "$f" ]; then last_ts=$(echo "$f" | awk '{print $1}')
 			last=$(fmt_day "$last_ts" 2>/dev/null); fi
+		while IFS= read -r mf; do
+			[ -z "$mf" ] && continue
+			if jq -e --arg tp "$mf" 'any(.[]; .transcript == $tp and (.pinned == true or .runState == "RUN_STATE_RUNNING"))' "$proj_conv_json" >/dev/null 2>&1; then
+				active_or_pinned=yes
+				break
+			fi
+		done <<< "$matched_files"
 	fi
 	recent=$([ "$last_ts" -gt 0 ] 2>/dev/null && [ $(( (now - last_ts) / 86400 )) -le 4 ] && echo yes || echo no)
 
 	case "$dirty" in wip:*) bucket=hold-wip ;; *)
-		case "$pr" in */open|*/draft) bucket=hold-open-pr ;; *)
-			if [ "$recent" = yes ]; then bucket=verify-recent-chat
-			elif [ "$merged" = YES ] || [ "$pr" != "-" ]; then bucket=safe
-			else bucket=review; fi ;;
-		esac ;;
+		if [ "$active_or_pinned" = yes ]; then bucket=hold-active-or-pinned
+		else
+			case "$pr" in */open|*/draft) bucket=hold-open-pr ;; *)
+				if [ "$recent" = yes ]; then bucket=verify-recent-chat
+				elif [ "$merged" = YES ] || [ "$pr" != "-" ]; then bucket=safe
+				else bucket=review; fi ;;
+			esac
+		fi ;;
 	esac
 
 	printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" \
 		"$size" "$age" "$merged" "$dirty" "$remote" "$pr" "$last" "$bucket" "$wt"
 done | sort -t$'\t' -k1,1 -rh
 
-rm -f "$prs"
+rm -f "$prs" "$proj_conv_json"

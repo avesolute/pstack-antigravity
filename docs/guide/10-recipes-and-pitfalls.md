@@ -2,7 +2,7 @@
 
 Prompts worth copying, then the mistakes everyone makes once. Swap in your own paths and finish conditions. The recipes are deliberately informal. That's how they get typed in practice, and the skills read intent fine.
 
-![She tastes a finished dish while robots cook from a recipe box, with pinned cards reading /how, /tdd, and /loop above the counter.](./images/recipes.jpg)
+![She tastes a finished dish while robots cook from a recipe box, with pinned cards including /how and /tdd above the counter.](./images/recipes.jpg)
 
 ## Understand an unfamiliar subsystem
 
@@ -173,7 +173,7 @@ To watch the catch-up instead, run [`/ketchup-video`](../../skills/ketchup-video
 - **Correcting the same mistake by hand.** A correction in chat helps one run. `/correct` fixes the repo so no later run repeats it.
 - **Using `/arena` for coverage.** `/arena` repeats one design or code brief, then picks a base and grafts the best parts. `/pstack-swarm` partitions slices or declared race arms and aggregates one report.
 - **Accepting every review comment.** Bots and humans both file real catches and noise in one list. `/interrogate` keeps only the findings a rerun proves and lists what it dropped and why, and you can override either way.
-- **Pinning an invalid model tier.** `rules/AGENTS.md` accepts only `inherit`, `pro`, `flash`, and `flash_lite`. Use `inherit` to match your active chat model. [Setup](./01-setup.md) covers the roles.
+- **Pinning an invalid model name.** `~/.gemini/config/rules/pstack-models.md` accepts only exact names in your session's live `invoke_subagent` `Model` enum (such as `Gemini Neon (High)`, `Gemini Carbon (High)`, `Gemini Helium (High)`) or the aliases `inherit`, `pro`, `flash`, and `flash_lite`. [Setup](./01-setup.md) covers the roles.
 - **Reporting success off a green build.** A build proves it compiles. Ask for the real command, flow, stored value, or profile, and expect the evidence in the reply.
 - **Writing a `SKILL.md` freehand.** Route it through the [Authoring or modifying a skill playbook](../../skills/poteto-mode/playbooks/authoring-a-skill.md) so validation and review happen.
 

@@ -24,7 +24,7 @@ Infer the need from the message and the conversation. A named situation, such as
 
 Check the state that changes the answer, and mention it only when it does:
 
-- Missing `# preset:` (or `# budget:`) and role lines in `~/.gemini/config/plugins/pstack/rules/AGENTS.md` means `/setup-pstack` hasn't been customized yet, so every role uses the plugin default (`inherit` for code/judgment, `pro, inherit` for panels, `flash` for workers).
+- Missing `~/.gemini/config/rules/pstack-models.md` means `/setup-pstack` hasn't been customized yet, so every role uses the plugin default (`inherit` for code/judgment, `Gemini Neon (High), Gemini Carbon (High)` for panels, `Gemini Carbon (High), Gemini Neon (High)` for cross-judge, `Gemini Helium (High)` for workers).
 - No `.agents/skills/verify-*/` skill or other app harness in the project means agents have no scripted way to drive the app. Mention `/create-verification-skill` when the question is about proving a change works.
 - No formal verification skill in the project means no property is checked past what tests reach. Mention `/create-formal-verification-skill` when the question is about a race, an invariant, or another case tests rarely hit. When one exists and the code it covers changed after the commit it records as last in sync, mention `/maintain-formal-verification-skill` if the question touches that code.
 
@@ -33,12 +33,12 @@ When the user is new or asks about setup or cost, ask whether they want to confi
 ## Get set up
 
 1. Confirm `pstack` is enabled in Antigravity's Customizations UI (`~/.gemini/config/plugins/pstack/`).
-2. Run [`/setup-pstack`](../setup-pstack/SKILL.md). It asks for a preset (`inherit-first`, `large`, `medium`, or `small`), maps Antigravity `invoke_subagent` `Model` tiers (`pro`, `flash`, `flash_lite`, `inherit`) to each role, and writes `~/.gemini/config/plugins/pstack/rules/AGENTS.md`. The updated rule applies to new sessions. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
-3. Start a real task with `/poteto-mode`, a goal, and a check that can pass or fail.
+2. Run [`/setup-pstack`](../setup-pstack/SKILL.md). It inspects the live `invoke_subagent` `Model` enum (plus `agy models` and `agy usage --json`), asks for a preset (`inherit-first`, `large`, `medium`, or `small`), maps exact Antigravity models (`Gemini Neon (High)`, `Gemini Carbon (High)`, `Gemini Helium (High)`, `inherit`, etc.) to each role, and writes `~/.gemini/config/rules/pstack-models.md`. The updated rule applies to new sessions. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
+3. Start a real task with `/poteto-mode`, a goal, and a check that can pass or fail—or select the bundled **`poteto`** primary agent (App agent selector or `agy --agent poteto`) to keep `poteto-mode` active across every turn.
 
-Installing changes nothing until the user invokes a skill. Only `/setup-pstack` loads automatically from the user's words. The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
+Installing changes nothing until the user invokes a skill or selects the `poteto` agent. Only `/setup-pstack` loads automatically from the user's words. The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
 
-If cost is the worry, say where the tokens go and how to spend fewer. pstack spends extra tokens on subagents and review panels. Rerun `/setup-pstack` and pick `medium` or `small` (`flash` / `flash_lite`). A role set to `inherit` runs on the chat's active model. A shorter panel list in `rules/AGENTS.md` runs fewer subagents, one for each entry. Save `/poteto-mode` for work that needs rigor.
+If cost is the worry, say where the tokens go and how to spend fewer. pstack spends extra tokens on subagents and review panels. Rerun `/setup-pstack` and pick `medium` or `small` (`Gemini Helium (High)`). A role set to `inherit` runs on the chat's active model. A shorter panel list in `~/.gemini/config/rules/pstack-models.md` runs fewer subagents, one for each entry. Save `/poteto-mode` for work that needs rigor.
 
 ## Start a task with `/poteto-mode`
 
@@ -69,6 +69,7 @@ The default answer is `/poteto-mode`, which runs most of the others when its ste
 | Have different subagent tiers review a diff and try to break it | [`/interrogate`](../interrogate/SKILL.md) |
 | Fix a bug test-first when a cheap local test exists | [`/tdd`](../tdd/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [`/typescript-best-practices`](../typescript-best-practices/SKILL.md) |
+| Clean AI code slop out of the branch diff before commit | [`/deslop`](../deslop/SKILL.md) |
 | Strip comments before review, using a reviewer that didn't write them | [`/no-comments`](../no-comments/SKILL.md) |
 | Clean AI tells out of prose | [`/unslop`](../unslop/SKILL.md) |
 | Write docs, an RFC, a README, a PR description, or a commit message to a standard | [`/technical-writing`](../technical-writing/SKILL.md) |
@@ -99,10 +100,15 @@ Close calls:
 
 Built-in Antigravity commands that complement pstack:
 
-- `/plan` for interactive planning before execution.
-- `/goal` for long-running unattended goals.
-- `/schedule` (and the `schedule` tool) for recurring checks and timers.
-- `/swarm` for Antigravity's native swarm board.
+- **`poteto` primary agent** (`agy --agent poteto` or App agent picker) for persistent `poteto-mode` across every turn.
+- `/btw` for read-only side questions mid-run without polluting context or derailing a playbook.
+- `Fork in New Git Worktree` for interactive side-by-side design branches with uncommitted changes copied.
+- `@conversation:<query>` to pull in one specific prior conversation directly, and `/compact <what to keep>` to reclaim context.
+- `/plan` and `/grill-me` for interactive planning and design interviews before code.
+- `/goal` for single-task unattended finish-condition loops, `/schedule` (`schedule` tool) for in-chat timers/heartbeats, and `/automation` for recurring standalone upkeep (`~/.gemini/config/sidecars/`).
+- `/run-workflow` for code-driven parallel/staged Python workflows (supports named Gemini models).
+- `/swarm` for live collaborating workers + `@verifier` on CLI/library repos (note: native `/swarm` workers have file+shell tools only, no MCP or `browser` subagent).
+- `/boost` for deep iterative reasoning on a single tough bug/algorithm, and `/teamwork` for multi-milestone standalone projects.
 
 ## Playbooks and principles
 
@@ -125,10 +131,10 @@ Principles are one-rule skills that `/poteto-mode` reads and cites in its replie
 
 | Symptom | Fix |
 |---|---|
-| The mode stopped applying after a few turns | Invoke `/poteto-mode` again on the next task or new turn. |
-| A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
-| A new model choice had no effect | `rules/AGENTS.md` updates from `/setup-pstack` apply to new sessions. Start a new conversation. |
-| Runs cost more than expected | Run `/setup-pstack` and pick `medium` or `small`, or set heavy roles to `flash` / `inherit`. |
+| The mode stopped applying after a few turns | Select the **`poteto`** primary agent (`agy --agent poteto` or App agent picker) for persistent mode across turns, or invoke `/poteto-mode` again. |
+| A question got treated as the next step of the last task | Use `/btw <question>` for mid-run side questions, or say "new task" to re-match a fresh playbook. |
+| A new model choice had no effect | `~/.gemini/config/rules/pstack-models.md` updates from `/setup-pstack` apply to new sessions. Start a new conversation. |
+| Runs cost more than expected | Run `/setup-pstack` and pick `medium` or `small` (`Gemini Helium (High)`), or set heavy roles to `inherit`. |
 | A skill didn't load on its own | Only `/setup-pstack` loads automatically from user wording. Invoke others with `/<name>` or via `/poteto-mode`. |
 | Parallel agents overwrote each other | Spawn them with `Workspace: "share"` or `"branch"` in `invoke_subagent`. |
 | An overnight run moved but finished nothing | Give `/goal` or `schedule` a check that can pass or fail, not just a duration. See [guide page 7](../../docs/guide/07-overnight.md). |

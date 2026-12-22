@@ -19,12 +19,12 @@ Open a checklist with `update_steps` (one entry per phase) before launching anyt
 
 1. State the done predicate and the artifact or report the swarm must return.
 2. Choose the shape. Partition into slices, race N workers on identical briefs, or mix both. For a race or mixed shape, declare `first pass`, `rank all`, or `best-of` before spawning.
-3. Pick the worker `Model` from the `pstack-swarm workers` line in `~/.gemini/config/plugins/pstack/rules/AGENTS.md`. If the rule or that line is missing, use `flash`. Valid Antigravity `invoke_subagent` `Model` values are `pro`, `flash`, `flash_lite`, and `inherit`. For `inherit`, omit `Model` or pass `inherit`. For a model race, name each arm's `Model` tier up front.
+3. Pick the worker `Model` from the `pstack-swarm workers` line in `~/.gemini/config/rules/pstack-models.md`. If the rule or that line is missing, use `Gemini Helium (High)` (fallback `flash`). Intersect against the session's live `invoke_subagent` `Model` enum (accepts exact display names like `Gemini Helium (High)`, `Gemini Carbon (High)`, `Gemini Neon (High)` as well as `pro`, `flash`, `flash_lite`, `inherit`). For `inherit`, omit `Model` or pass `inherit`. For a model race, name each arm's `Model` up front.
 4. Give each worker its own writable workspace (`Workspace: "share"` or `"branch"`) when it writes. When workers verify or measure commits, each brief names the exact SHAs. A measurement brief also names the method (sample count, what one sample is, order). The worker records both in its result.
 
 ## Phase B: Fan out
 
-Spawn all N workers in parallel in one turn using `invoke_subagent` with `TypeName: "self"`, `Workspace: "share"` (or `"branch"` for full isolation; use `"inherit"` only for read-only work or when the worker needs local uncommitted state), and the step 3 `Model`. For large programmatic fan-outs over many items, consider Antigravity's `run_workflow` tool instead.
+Spawn all N workers in parallel in one turn using `invoke_subagent` with `TypeName: "self"`, `Workspace: "share"` (or `"branch"` for full isolation; use `"inherit"` only for read-only work or when the worker needs local uncommitted state), and the step 3 `Model`. For large programmatic sweeps or structured JSON-schema aggregation over many items, Antigravity's `run_workflow` tool also supports exact named Gemini models and auto-cleans ephemeral `"share"`/`"branch"` workspaces (wrap each worker in `try/except` inside an `async def` helper so one dropout never cancels siblings in `parallel()`).
 
 When a worker must start from a non-default pushed branch, instruct it in `Prompt` to check out that branch first.
 

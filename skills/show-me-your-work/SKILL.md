@@ -54,7 +54,7 @@ Commit it only when the work is ambitious enough that a reviewer needs the trail
 
 ## Audit the log against the transcript
 
-At the end of the run, before handing back, check the log told the truth. Read this run's transcript at `~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` (using the current conversation ID from your system prompt; do not read unrelated conversations across other projects). Walk this run's rows against what actually happened. Each stretch of them begins at one of this run's `start` rows, or at the first row if this run created the log, and ends at the next `start` row of another run:
+At the end of the run, before handing back, check the log told the truth. Read this run's transcript at `${ANTIGRAVITY_APP_DATA_DIR:-~/.gemini/antigravity}/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` (using the current conversation ID from your system prompt; do not read unrelated conversations across other projects). Walk this run's rows against what actually happened. Each stretch of them begins at one of this run's `start` rows, or at the first row if this run created the log, and ends at the next `start` row of another run:
 
 - Check that every row maps to a real decision or action.
 - Check that each row's evidence resolves and shows what the row claims.
@@ -64,7 +64,7 @@ Correct the log, not the story. The audit never edits or removes a row, even an 
 
 ## Cross-model review of the trail
 
-Before handing back, spawn a fresh read-only reviewer via `invoke_subagent` (`TypeName: "research"`, or `"self"` with a read-only brief) from the `arena cross-judge pool` line in `~/.gemini/config/plugins/pstack/rules/AGENTS.md` (default `pro, inherit`), preferring a tier that differs from the parent session when available. Self-review is not a substitute.
+Before handing back, spawn a fresh read-only reviewer via `invoke_subagent` (`TypeName: "research"`, or `"self"` with a read-only brief) from the `arena cross-judge pool` line in `~/.gemini/config/rules/pstack-models.md` (default `Gemini Carbon (High), Gemini Neon (High)`), picking the first available model whose family differs from the parent session. Self-review is not a substitute.
 
 The reviewer reads the audit trail and the run's transcript, then flags what the user should pay attention to. Not a redo of the work, a scan for what's suboptimal or risky.
 

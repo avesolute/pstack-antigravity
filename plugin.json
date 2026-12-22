@@ -1,18 +1,30 @@
 {
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "pstack",
   "displayName": "pstack",
-  "version": "0.15.51-agy.2",
-  "description": "Rigorous engineering workflows, playbooks, principles, and subagent patterns for verified, anti-slop work in Antigravity.",
+  "version": "0.15.51-agy.3",
+  "description": "Rigorous engineering workflows, playbooks, principles, and multi-model subagent patterns for verified, anti-slop work in Antigravity.",
   "logo": "assets/logo.png",
   "author": {
     "name": "Lauren Tan",
     "url": "https://github.com/cursor/plugins/tree/main/pstack"
   },
   "homepage": "https://github.com/cursor/plugins/tree/main/pstack",
-  "repository": "https://github.com/cursor/plugins",
+  "repository": "https://github.com/avesolute/pstack-antigravity",
+  "license": "MIT",
+  "keywords": [
+    "pstack",
+    "poteto-mode",
+    "workflow",
+    "principles",
+    "agent-style",
+    "subagents",
+    "unslop",
+    "deslop"
+  ],
   "suggestedPrompts": [
     "/poteto-mode help me design and verify this change",
-    "/setup-pstack configure subagent model tiers for pstack roles",
+    "/setup-pstack configure Antigravity models for pstack roles",
     "/poteto-help which pstack skill or playbook fits my task?"
   ]
 }
