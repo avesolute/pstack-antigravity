@@ -43,7 +43,7 @@ TEXT_SUBS = [
 ]
 
 STALE_PATTERNS = re.compile(
-    r"agy-reviewer-settings|pstack-wt-|claude-opus-5-5-xhigh-fast|swarm\{action:|In a Cursor chat|/add-plugin pstack|cursor-team-kit|inherit-parent|make-bot-ui|automations/benny|/loop\b|rules/AGENTS\.md|/visualize\b"
+    r"agy-reviewer-settings|pstack-wt-|claude-opus-5-5-xhigh-fast|swarm\{action:|agy -p --|In a Cursor chat|/add-plugin pstack|cursor-team-kit|inherit-parent|make-bot-ui|automations/benny|/loop\b|rules/AGENTS\.md|/visualize\b"
 )
 LINK_RX = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 
@@ -85,6 +85,22 @@ def compile_agents() -> None:
         "mainAgent: true\n"
         "subagent: false\n"
         "inheritMcp: true\n"
+        "tools:\n"
+        "  - read_file\n"
+        "  - write_file\n"
+        "  - edit_file\n"
+        "  - run_command\n"
+        "  - manage_task\n"
+        "  - schedule\n"
+        "  - search_web\n"
+        "  - ask_question\n"
+        "  - update_steps\n"
+        "  - update_focus\n"
+        "  - define_subagent\n"
+        "  - invoke_subagent\n"
+        "  - manage_subagents\n"
+        "  - send_message\n"
+        "  - run_workflow\n"
         "---\n\n"
         "<!-- Compiled from skills/poteto-mode/SKILL.md by tools/apply-antigravity.py. Do not edit by hand. -->\n\n"
         + poteto_body
@@ -96,6 +112,10 @@ def compile_agents() -> None:
         print("compiled", poteto_path.relative_to(ROOT))
 
     # 2. Delegate subagent (subagent: true, mainAgent: false) — worker rules + delegate Non-negotiables + Principles + pushback + Writing (no coordinator playbook router)
+    delegate_worker_text = worker_text.replace(
+        "- If you start an agent, the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of the folder that holds this file.",
+        "- If you start a non-`poteto-agent` subagent (skip for `poteto-agent`, which already includes `worker.md` inline, and skip for sandboxed built-in `browser` subagents, which cannot read host paths), the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path to `skills/poteto-mode/`.",
+    )
     non_negotiables = extract_section(pm_body, "Non-negotiables")
     # Filter coordinator-only lines from delegate Non-negotiables
     delegate_nn_lines = [
@@ -118,12 +138,23 @@ def compile_agents() -> None:
         "subagent: true\n"
         "mainAgent: false\n"
         "inheritMcp: true\n"
+        "tools:\n"
+        "  - read_file\n"
+        "  - write_file\n"
+        "  - edit_file\n"
+        "  - run_command\n"
+        "  - manage_task\n"
+        "  - schedule\n"
+        "  - search_web\n"
+        "  - send_message\n"
+        "  - invoke_subagent\n"
+        "  - manage_subagents\n"
         "---\n\n"
         "<!-- Compiled from skills/poteto-mode/worker.md + delegate style rules & Principles by tools/apply-antigravity.py. Do not edit by hand. -->\n\n"
         "# Poteto subagent\n\n"
         "You are a delegate spawned by a poteto-mode coordinator. The parent chat owns the playbook, the `update_steps` checklist, and top-level orchestration; do not re-match a playbook or spawn redundant top-level delegates unless your brief asks for it. Locate bundled leaf `principle-*` and sibling skills from the `<poteto-mode-dir>` path your parent gave you (`../<name>/SKILL.md`), falling back to `~/.gemini/config/plugins/pstack/skills/<name>/SKILL.md` (or `<workspace>/.agents/plugins/pstack/skills/<name>/SKILL.md`). Read the leaf `principle-<title>/SKILL.md` whenever you apply that principle.\n\n"
         "## Worker rules\n\n"
-        + worker_text
+        + delegate_worker_text
         + ("\n\n" + candor_line if candor_line else "")
         + "\n\n"
         + delegate_non_negotiables
@@ -195,7 +226,7 @@ def audit() -> int:
         print("ERROR legacy rules/AGENTS.md exists inside plugin; model config belongs in ~/.gemini/config/rules/pstack-models.md")
         errors += 1
 
-    # Check compiled agent size caps
+    # Check compiled agent size caps and mandatory explicit tools: allowlist
     for agent_fn in ("poteto.md", "poteto-agent.md", "comment-sicko.md"):
         p = ROOT / "agents" / agent_fn
         if not p.exists():
@@ -205,6 +236,10 @@ def audit() -> int:
         size = len(p.read_bytes())
         if size > MAX_AGENT_BYTES:
             print(f"ERROR agents/{agent_fn} is {size} bytes (exceeds {MAX_AGENT_BYTES} byte limit)")
+            errors += 1
+        head = p.read_text(encoding="utf-8").split("---", 2)[1] if p.read_text(encoding="utf-8").startswith("---") else ""
+        if "tools:" not in head:
+            print(f"ERROR agents/{agent_fn} omits tools: in frontmatter (omitted tools drops agent to read-only default)")
             errors += 1
 
     errors += audit_user_models_rule()

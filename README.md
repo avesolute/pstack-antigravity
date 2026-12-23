@@ -18,7 +18,7 @@ If you want to go fast, go deep first. `pstack` brings rigorous engineering work
 
 ## Working with Antigravity Features
 
-- **Named models & diversity:** `invoke_subagent` and `run_workflow` both dispatch exact Antigravity models (`Gemini Neon (High)`, `Gemini Carbon (High)`, `Gemini Helium (High)`), giving real cross-family Gemini review panels and fast parallel workers.
+- **Named models & diversity:** `invoke_subagent` dispatches exact Antigravity models (`Gemini Neon (High)`, `Gemini Carbon (High)`, `Gemini Helium (High)`), giving real cross-family Gemini review panels and fast parallel workers (`run_workflow` maps to its documented tiers `"inherit"`, `"pro"`, `"flash"`, and `"flash_lite"`).
 - **3-way cleanup before shipping:** `/deslop` (code diff, vendored MIT) → `/unslop` (prose/docs) → `/no-comments` (`comment-sicko`).
 - **Project-scoped transcripts:** `project-conversations.sh` queries `ConversationService/ListConversations` on `$ANTIGRAVITY_PROJECT_ID` so `/recall`, `/automate-me`, and `worktree-audit.sh` stay scoped to the active project and auto-protect pinned/running chats.
 - **Native companions:** `/btw` for side questions, `Fork in New Git Worktree` for design forks, `generative_ui` & Artifacts (`RequestFeedback: true` on `multi-phase-plan` & `/reflect`), `/goal` / `schedule` / standalone `/automation`, `run_workflow`, and native `/swarm` (for CLI/library repos without MCP/browser needs).

@@ -35,11 +35,16 @@ payload=$(jq -n \
   --argjson inc "$include_archived" \
   '{projectId: $pid, pageSize: $ps, includeArchived: $inc}')
 
-resp=$(curl -sS --max-time 5 --noproxy '*' -X POST \
+if ! resp=$(curl -fsS --max-time 5 --noproxy '*' -X POST \
   "http://${ANTIGRAVITY_LS_ADDRESS}/product.v1.ConversationService/ListConversations" \
   -H "Content-Type: application/json" \
+  -H "Connect-Protocol-Version: 1" \
+  -H "x-antigravity-csrf-token: ${ANTIGRAVITY_CSRF_TOKEN:-}" \
   -H "x-codeium-csrf-token: ${ANTIGRAVITY_CSRF_TOKEN:-}" \
-  -d "$payload")
+  -d "$payload" 2>&1); then
+  echo "warn: ConversationService/ListConversations failed (if sandboxed, rerun outside sandbox): $resp" >&2
+  exit 1
+fi
 
 case "$mode" in
   json)

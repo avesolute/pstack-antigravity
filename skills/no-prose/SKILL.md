@@ -31,7 +31,7 @@ Follow the [Eval playbook](../poteto-mode/playbooks/eval.md) of the **poteto-mod
 
 1. Pick 1 or 2 representative real tasks from the repository, each with an objective rubric and automated stress or probe tests.
 2. Pre-register the prune rule before running any arm. For example, drop the larger text set unless its median beats the smaller set by at least 2 points with no probe regressions.
-3. Run 3 fresh isolated replicates per condition on clean commits that differ only in the text under test (prefer headless `agy -p --disable-slash-commands --sandbox --output-format stream-json` inside each isolated dir so Condition C genuinely loads zero skills/extra docs and reports exact `input_tokens` deltas):
+3. Run 3 fresh isolated replicates per condition on clean commits that differ only in the text under test (prefer headless `agy --disable-slash-commands --sandbox --output-format stream-json -p "<prompt>"` inside each isolated dir so Condition C genuinely loads zero skills/extra docs and reports exact `input_tokens` deltas):
    - Condition A has the full current instructions and skills.
    - Condition B has domain-only instructions.
    - Condition C has minimal root instructions only, with zero skills and zero extra docs.

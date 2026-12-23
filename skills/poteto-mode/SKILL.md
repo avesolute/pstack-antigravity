@@ -93,7 +93,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Match the model to the job.** Start from the role's line or default and intersect with the session's live `invoke_subagent` `Model` enum. Panel seats keep their listed models. Raise a routine role for the hardest or subtlest work, and lower trivial mechanical work to `Gemini Helium (High)` or `flash_lite`. Avoid passing `Orchestrator (*)` to leaf subagents or panels. If `invoke_subagent` rejects a `Model` value, fall back down the family/effort ladder → `pro` / `flash` / `inherit` and say so once.
 
-You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another model family (flip `Gemini Neon (High)` ↔ `Gemini Carbon (High)`, or headless `agy -p --model claude-opus-5-5-high` when entitled).
+You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another model family (flip `Gemini Neon (High)` ↔ `Gemini Carbon (High)`, or headless `agy --model claude-opus-5-5-high -p "<prompt>"` when entitled).
 
 **Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh `invoke_subagent` call with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent via `send_message` only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs.
 

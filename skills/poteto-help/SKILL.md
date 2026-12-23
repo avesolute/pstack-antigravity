@@ -106,7 +106,7 @@ Built-in Antigravity commands that complement pstack:
 - `@conversation:<query>` to pull in one specific prior conversation directly, and `/compact <what to keep>` to reclaim context.
 - `/plan` and `/grill-me` for interactive planning and design interviews before code.
 - `/goal` for single-task unattended finish-condition loops, `/schedule` (`schedule` tool) for in-chat timers/heartbeats, and `/automation` for recurring standalone upkeep (`~/.gemini/config/sidecars/`).
-- `/run-workflow` for code-driven parallel/staged Python workflows (supports named Gemini models).
+- `/run-workflow` for code-driven parallel/staged Python workflows (supports `with_budget`, `tokens_used`, `trajectory`, and tiers `"inherit"`, `"pro"`, `"flash"`, `"flash_lite"`).
 - `/swarm` for live collaborating workers + `@verifier` on CLI/library repos (note: native `/swarm` workers have file+shell tools only, no MCP or `browser` subagent).
 - `/boost` for deep iterative reasoning on a single tough bug/algorithm, and `/teamwork` for multi-milestone standalone projects.
 
