@@ -14,4 +14,4 @@ Keep a finding only if it will still hold in six months, would change what a fut
 
 Present Accepted (problem, proposal, skill), Rejected (reason) and Backlog (optionally as a `RequestFeedback: true` Markdown artifact when there are multiple edits to review inline), and wait for approval before editing any skill.
 
-Never edit Antigravity built-in skills directly. Before approval, show the destination: `.agents/skills/<skill>/`, `~/.gemini/config/skills/<skill>/`, or `~/.gemini/config/plugins/pstack/skills/<skill>/` when updating pstack itself. After approval, copy or edit the skill folder there. Never open a PR or push.
+Never edit Antigravity built-in skills directly. Route personal cross-chat preferences to Antigravity's built-in `/memory` (or `/learn`) instead of bloating repo skills. Before approval, show the destination: `.agents/skills/<skill>/`, `~/.gemini/config/skills/<skill>/`, or `~/.gemini/config/plugins/pstack/skills/<skill>/` when updating pstack itself. After approval, copy or edit the skill folder there. Never open a PR or push.

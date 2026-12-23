@@ -31,6 +31,19 @@ The remaining triggers live only here:
 - Bot review comments → judge each on its merits.
 - Long or unattended work → **show-me-your-work**.
 
+## Antigravity native engines
+
+Keep the pstack interface identical (`/poteto-mode`, playbooks, principles) while delegating execution underneath to Antigravity's built-in primitives:
+
+- **Grill-Me requirements interview:** When a feature or design has open product/UX choices that neither the codebase nor a quick prototype can settle, ask one question at a time via `ask_question` with `(Recommended)` first (explore the codebase before asking; skip interviews during "don't stop" / autonomous runs).
+- **Reviewable plans:** Write multi-phase plans and architecture blueprints needing sign-off as Markdown artifacts with `ArtifactMetadata: {UserFacing: true, RequestFeedback: true}` so the operator gets inline comments and **Proceed**.
+- **Native Swarm & Dynamic Workflows:** Route multi-worker teams and sweeps through **pstack-swarm**, which uses Antigravity's native `swarm` board (`native_swarm` + `swarm_pane`), `run_workflow` (with `with_budget`, `tokens_used`, and `trajectory`), or parallel `invoke_subagent`.
+- **Boost-style challenge rounds:** On a stubborn bug, race, or perf failure (or after 2-failure escalation), pair the fix with an independent challenger subagent that tries to break it before final verification; suggest `/boost` when starting an ultra-hard session.
+- **Browser & MCP proof:** Drive Antigravity's built-in `browser` subagent (`Model: "flash"`) or `chrome-devtools` MCP alongside project `verify-*` skills (read-only MCP tools auto-approve in Auto mode).
+- **Timers, cron & overnight:** Use `schedule` (with `TimerCondition`) for in-chat watches, the built-in `automation` skill for standalone recurring sidecars, and suggest `/goal` for overnight single-task loops.
+- **Interactive visuals & offline HTML:** Use the built-in `generative_ui` skill; keep standalone `.html` outputs sandbox- and offline-safe (`try/catch` around `localStorage`/clipboard, clean fallback CSS) so they work in both Artifacts and the desktop File Viewer.
+- **Repo structure vs. personal memory:** Route durable repo skills/checks to **reflect** / **correct**, and personal cross-chat preferences to Antigravity's built-in `/memory` and `/learn`.
+
 ## Principles
 
 Read the leaf skill in full for any principle you apply. Each entry names when it applies. Each leaf is the **principle-<title>** skill, with the title in kebab case, hyphens kept and other punctuation dropped, unless the entry gives its name.

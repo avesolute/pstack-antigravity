@@ -14,7 +14,7 @@ import shutil
 import subprocess
 import sys
 
-VERSION_SUFFIX = "-agy.3"
+VERSION_SUFFIX = "-agy.4"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 USER_MODELS_RULE = pathlib.Path.home() / ".gemini" / "config" / "rules" / "pstack-models.md"
 
@@ -43,7 +43,7 @@ TEXT_SUBS = [
 ]
 
 STALE_PATTERNS = re.compile(
-    r"agy-reviewer-settings|pstack-wt-|claude-opus-5-5-xhigh-fast|swarm\{action:|In a Cursor chat|/add-plugin pstack|cursor-team-kit|inherit-parent|make-bot-ui|automations/benny|/loop\b|rules/AGENTS\.md|/visualize\b"
+    r"agy-reviewer-settings|pstack-wt-|claude-opus-5-5-xhigh-fast|In a Cursor chat|/add-plugin pstack|cursor-team-kit|inherit-parent|make-bot-ui|automations/benny|/loop\b|rules/AGENTS\.md|/visualize\b"
 )
 LINK_RX = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 
