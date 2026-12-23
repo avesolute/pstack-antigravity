@@ -14,7 +14,7 @@ import shutil
 import subprocess
 import sys
 
-VERSION_SUFFIX = "-agy.4"
+VERSION_SUFFIX = "-agy.5"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 USER_MODELS_RULE = pathlib.Path.home() / ".gemini" / "config" / "rules" / "pstack-models.md"
 
@@ -43,7 +43,7 @@ TEXT_SUBS = [
 ]
 
 STALE_PATTERNS = re.compile(
-    r"agy-reviewer-settings|pstack-wt-|claude-opus-5-5-xhigh-fast|In a Cursor chat|/add-plugin pstack|cursor-team-kit|inherit-parent|make-bot-ui|automations/benny|/loop\b|rules/AGENTS\.md|/visualize\b"
+    r"agy-reviewer-settings|pstack-wt-|claude-opus-5-5-xhigh-fast|swarm\{action:|In a Cursor chat|/add-plugin pstack|cursor-team-kit|inherit-parent|make-bot-ui|automations/benny|/loop\b|rules/AGENTS\.md|/visualize\b"
 )
 LINK_RX = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 
@@ -70,7 +70,13 @@ def compile_agents() -> None:
     # 1. Persistent primary coordinator agent (mainAgent: true, subagent: false)
     poteto_body = pm_body.replace(
         "Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `poteto-agent` prompt.",
-        "Bundled skills live at `~/.gemini/config/plugins/pstack/skills/<name>/SKILL.md` (or `<workspace>/.agents/plugins/pstack/skills/<name>/SKILL.md`). Playbooks live under `skills/poteto-mode/playbooks/<title>.md`. Put the absolute path to `skills/poteto-mode/SKILL.md` in every `poteto-agent` prompt.",
+        "Bundled skills live at `~/.gemini/config/plugins/pstack/skills/<name>/SKILL.md` (or `<workspace>/.agents/plugins/pstack/skills/<name>/SKILL.md`). Playbooks live under `skills/poteto-mode/playbooks/<title>.md`. Put the absolute path to `skills/poteto-mode/` in every delegate kickoff for sibling skill lookups.",
+    ).replace(
+        "with `<path>` the absolute path of this skill's folder",
+        "with `<path>` the absolute path of `skills/poteto-mode/`",
+    ).replace(
+        "plus this file's folder path for sibling skill lookups.",
+        "plus the absolute path to `skills/poteto-mode/` for sibling skill lookups.",
     )
     poteto_md = (
         "---\n"
@@ -79,7 +85,6 @@ def compile_agents() -> None:
         "mainAgent: true\n"
         "subagent: false\n"
         "inheritMcp: true\n"
-        "commandExecutionPolicy: sandbox\n"
         "---\n\n"
         "<!-- Compiled from skills/poteto-mode/SKILL.md by tools/apply-antigravity.py. Do not edit by hand. -->\n\n"
         + poteto_body
@@ -90,8 +95,22 @@ def compile_agents() -> None:
         poteto_path.write_text(poteto_md, encoding="utf-8")
         print("compiled", poteto_path.relative_to(ROOT))
 
-    # 2. Delegate subagent (subagent: true, mainAgent: false) — worker rules + Principles index ONLY (no coordinator router)
+    # 2. Delegate subagent (subagent: true, mainAgent: false) — worker rules + delegate Non-negotiables + Principles + pushback + Writing (no coordinator playbook router)
+    non_negotiables = extract_section(pm_body, "Non-negotiables")
+    # Filter coordinator-only lines from delegate Non-negotiables
+    delegate_nn_lines = [
+        ln for ln in non_negotiables.splitlines()
+        if not ln.startswith("- First message →")
+        and not ln.startswith("- Starting any non-`poteto-agent`")
+        and not ln.startswith("- PR status →")
+    ]
+    delegate_non_negotiables = "\n".join(delegate_nn_lines).strip()
     principles = extract_section(pm_body, "Principles")
+    writing = extract_section(pm_body, "Writing the reply")
+    autonomy = extract_section(pm_body, "Autonomy")
+    candor_match = re.search(r"^\*\*No is an acceptable answer\.\*\*.*$", autonomy, re.M)
+    candor_line = candor_match.group(0).strip() if candor_match else ""
+
     poteto_agent_md = (
         "---\n"
         "name: poteto-agent\n"
@@ -99,15 +118,19 @@ def compile_agents() -> None:
         "subagent: true\n"
         "mainAgent: false\n"
         "inheritMcp: true\n"
-        "commandExecutionPolicy: sandbox\n"
         "---\n\n"
-        "<!-- Compiled from skills/poteto-mode/worker.md + Principles index by tools/apply-antigravity.py. Do not edit by hand. -->\n\n"
+        "<!-- Compiled from skills/poteto-mode/worker.md + delegate style rules & Principles by tools/apply-antigravity.py. Do not edit by hand. -->\n\n"
         "# Poteto subagent\n\n"
-        "You are a delegate spawned by a poteto-mode coordinator. The parent chat owns the playbook, the `update_steps` checklist, and top-level orchestration; do not re-match a playbook or spawn redundant top-level delegates unless your brief asks for it. Bundled leaf `principle-*` and sibling skills live under `~/.gemini/config/plugins/pstack/skills/<name>/SKILL.md` (or `<workspace>/.agents/plugins/pstack/skills/<name>/SKILL.md`). Read the leaf `principle-<title>/SKILL.md` whenever you apply that principle.\n\n"
+        "You are a delegate spawned by a poteto-mode coordinator. The parent chat owns the playbook, the `update_steps` checklist, and top-level orchestration; do not re-match a playbook or spawn redundant top-level delegates unless your brief asks for it. Locate bundled leaf `principle-*` and sibling skills from the `<poteto-mode-dir>` path your parent gave you (`../<name>/SKILL.md`), falling back to `~/.gemini/config/plugins/pstack/skills/<name>/SKILL.md` (or `<workspace>/.agents/plugins/pstack/skills/<name>/SKILL.md`). Read the leaf `principle-<title>/SKILL.md` whenever you apply that principle.\n\n"
         "## Worker rules\n\n"
         + worker_text
+        + ("\n\n" + candor_line if candor_line else "")
+        + "\n\n"
+        + delegate_non_negotiables
         + "\n\n"
         + principles
+        + "\n\n"
+        + writing
         + "\n"
     )
     agent_path = ROOT / "agents" / "poteto-agent.md"
@@ -185,6 +208,13 @@ def audit() -> int:
             errors += 1
 
     errors += audit_user_models_rule()
+
+    # Ensure MAINTAINING.md version matches plugin.json
+    manifest_ver = json.loads((ROOT / "plugin.json").read_text(encoding="utf-8"))["version"]
+    maint_text = (ROOT / "MAINTAINING.md").read_text(encoding="utf-8")
+    if f"`{manifest_ver}`" not in maint_text:
+        print(f"ERROR MAINTAINING.md does not list current plugin version `{manifest_ver}`")
+        errors += 1
 
     skip_stale = {
         "MAINTAINING.md",

@@ -26,7 +26,7 @@ Give every adversary the scope, the intent, and this brief:
 
 ## Verify
 
-Verify each finding independently by rerunning its command or check **before** cleaning up the adversaries' `"share"` worktrees. Keep a finding when the output shows the failure and the failure breaks the intent. Drop the rest. Merge findings that share a root cause. Save the verified report as a user-facing Markdown artifact (`<artifactDir>/pstack-interrogate-report.md` with `ArtifactMetadata: {UserFacing: true, RequestFeedback: false}`), then call `manage_subagents(Action: "kill", ConversationIds: [...])` on every adversary so Antigravity removes their temporary `"share"` worktrees cleanly.
+Verify each finding independently by rerunning its command or check **before** cleaning up the adversaries' `"share"` worktrees. Keep a finding when the output shows the failure and the failure breaks the intent. Drop the rest. Merge findings that share a root cause. For long or multi-PR reviews (or when asked), optionally save the verified report as a user-facing Markdown artifact (`<artifactDir>/pstack-interrogate-<slug>.md` with `ArtifactMetadata: {Summary: ..., UserFacing: true, RequestFeedback: false}` — and point to it instead of duplicating it in chat); otherwise keep the concise report in chat. Call `manage_subagents(Action: "kill", ConversationIds: [...])` on every adversary afterward so Antigravity removes their temporary `"share"` worktrees cleanly.
 
 Skip arena Phases C, D, and E. Adversaries find different failures, so the verdict keeps every verified finding, not one adversary's list.
 
@@ -36,4 +36,3 @@ Skip arena Phases C, D, and E. Adversaries find different failures, so the verdi
 - **Reviewers**: each adversary and the actual model that ran (read from its `transcript.jsonl` `"model"`), noting whether diversity was cross-vendor or cross-family Gemini and any dropout.
 - **Findings**: for each verified finding, the command, its output, how it breaks the intent, and the adversaries that found it. Say "no verified findings" when none survive.
 - **Dropped**: for each adversary, the count of dropped findings and why.
-- **Saved artifact**: `<artifactDir>/pstack-interrogate-report.md`.

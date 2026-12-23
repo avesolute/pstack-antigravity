@@ -15,7 +15,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
 The remaining triggers live only here:
 
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- Starting any agent, whether a subagent (`invoke_subagent`) or a swarm worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `poteto-agent`.
+- Starting any non-`poteto-agent` agent (`self`, `research`, `run_workflow`, or `/swarm` worker) → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder (skip for `poteto-agent`, which already compiles `worker.md` inline, and skip for sandboxed built-in `browser` subagents, which cannot read host paths — resume paused `browser` sessions via `send_message` and leave them idle rather than killing). Keep the rest of the kickoff to the goal and the task, plus this file's folder path for sibling skill lookups.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **pstack-swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
@@ -25,19 +25,6 @@ The remaining triggers live only here:
 - PR status → the **Babysit** playbook. Landing a green stack → the **Shipping** playbook.
 - Bot review comments → judge each on its merits.
 - Long or unattended work → **show-me-your-work**.
-
-## Antigravity native engines
-
-Keep the pstack interface identical (`/poteto-mode`, playbooks, principles) while delegating execution underneath to Antigravity's built-in primitives:
-
-- **Grill-Me requirements interview:** When a feature or design has open product/UX choices that neither the codebase nor a quick prototype can settle, ask one question at a time via `ask_question` with `(Recommended)` first (explore the codebase before asking; skip interviews during "don't stop" / autonomous runs).
-- **Reviewable plans:** Write multi-phase plans and architecture blueprints needing sign-off as Markdown artifacts with `ArtifactMetadata: {UserFacing: true, RequestFeedback: true}` so the operator gets inline comments and **Proceed**.
-- **Native Swarm & Dynamic Workflows:** Route multi-worker teams and sweeps through **pstack-swarm**, which uses Antigravity's native `swarm` board (`native_swarm` + `swarm_pane`), `run_workflow` (with `with_budget`, `tokens_used`, and `trajectory`), or parallel `invoke_subagent`.
-- **Boost-style challenge rounds:** On a stubborn bug, race, or perf failure (or after 2-failure escalation), pair the fix with an independent challenger subagent that tries to break it before final verification; suggest `/boost` when starting an ultra-hard session.
-- **Browser & MCP proof:** Drive Antigravity's built-in `browser` subagent (`Model: "flash"`) or `chrome-devtools` MCP alongside project `verify-*` skills (read-only MCP tools auto-approve in Auto mode).
-- **Timers, cron & overnight:** Use `schedule` (with `TimerCondition`) for in-chat watches, the built-in `automation` skill for standalone recurring sidecars, and suggest `/goal` for overnight single-task loops.
-- **Interactive visuals & offline HTML:** Use the built-in `generative_ui` skill; keep standalone `.html` outputs sandbox- and offline-safe (`try/catch` around `localStorage`/clipboard, clean fallback CSS) so they work in both Artifacts and the desktop File Viewer.
-- **Repo structure vs. personal memory:** Route durable repo skills/checks to **reflect** / **correct**, and personal cross-chat preferences to Antigravity's built-in `/memory` and `/learn`.
 
 ## Principles
 
@@ -106,7 +93,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Match the model to the job.** Start from the role's line or default and intersect with the session's live `invoke_subagent` `Model` enum. Panel seats keep their listed models. Raise a routine role for the hardest or subtlest work, and lower trivial mechanical work to `Gemini Helium (High)` or `flash_lite`. Avoid passing `Orchestrator (*)` to leaf subagents or panels. If `invoke_subagent` rejects a `Model` value, fall back down the family/effort ladder → `pro` / `flash` / `inherit` and say so once.
 
-You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on a fresh subagent (`pro` or `inherit`).
+You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another model family (flip `Gemini Neon (High)` ↔ `Gemini Carbon (High)`, or headless `agy -p --model claude-opus-5-5-high` when entitled).
 
 **Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh `invoke_subagent` call with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent via `send_message` only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs.
 

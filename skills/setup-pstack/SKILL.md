@@ -11,7 +11,7 @@ Write `~/.gemini/config/rules/pstack-models.md` (a user-global `trigger: always_
 
 ### 1. Detect available Antigravity models, quota, and toolchain
 
-1. **Live subagent enum (authoritative for `invoke_subagent` and `run_workflow`):** Inspect the `Model` enum of `invoke_subagent` in this session. It lists both exact named models with thinking levels (such as `Gemini Neon (High)`, `Gemini Neon (XHigh)`, `Gemini Carbon (High)`, `Gemini Helium (High)`, `Gemini Hydrogen (High)`, `Orchestrator (Neon)`, `Orchestrator (Carbon)`) and the four coarse aliases (`inherit`, `pro`, `flash`, `flash_lite`). Never write a model name not in this live enum.
+1. **Live subagent enum (authoritative for `invoke_subagent`; `run_workflow` maps to its documented tiers `"inherit"|"pro"|"flash"|"flash_lite"`):** Inspect the `Model` enum of `invoke_subagent` in this session. It lists both exact named models with thinking levels (such as `Gemini Neon (High)`, `Gemini Neon (XHigh)`, `Gemini Carbon (High)`, `Gemini Helium (High)`, `Gemini Hydrogen (High)`, `Orchestrator (Neon)`, `Orchestrator (Carbon)`) and the four coarse aliases (`inherit`, `pro`, `flash`, `flash_lite`). Never write a model name not in this live enum.
 2. **CLI catalog & quota (when `agy` is on `PATH`):** Run `agy models` and `agy usage --json` to show remaining 5-hour and weekly quota across pools (`Gemini Models` vs `Claude and GPT models`). Note if `Claude Opus 5.5` is entitled on the account (available for main chats or headless `agy -p --model claude-opus-5-5-high` even when absent from `invoke_subagent`'s enum), or if a personal Gemini BYOK key hides third-party models locally.
 3. **Environment check (read-only, never install without asking):** Check `git --version`, `bun --version` (for `watch-pr`), `node --version` (22.18+ or `bun` for `/statechart`), and `java -version` (for TLA+ TLC). Report missing optional tools in one line only if relevant.
 
@@ -55,7 +55,7 @@ description: pstack per-role Antigravity model configuration
 
 # pstack Model Configuration
 
-The user explicitly requests passing these exact `invoke_subagent` (and `run_workflow`) `Model` values per role whenever present in the live tool schema. Delete a line to fall back to the skill default.
+The user explicitly requests passing these exact `invoke_subagent` `Model` values per role whenever present in the live tool schema (`run_workflow` maps them to its documented tiers `"inherit"`, `"pro"`, `"flash"`, or `"flash_lite"`). Delete a line to fall back to the skill default.
 # Managed by `/setup-pstack`.
 # preset: inherit-first
 feature, refactoring: inherit
